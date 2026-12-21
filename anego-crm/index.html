@@ -1,412 +1,65 @@
-<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
-<title>アネゴCRM</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#14161d; --bg2:#1b1e28; --card:#20242f; --card2:#262b38;
-  --ink:#f2ead9; --sub:#b9b2a2; --faint:#8d8778;
-  --line:#383e4f; --amber:#e8a33d; --amber-ink:#1c1408;
-  --red:#d96a5a; --green:#7fb069; --blue:#7aa5c4;
-  --chip:#2c3140; --input:#171a22;
-  --shadow:0 10px 30px rgba(0,0,0,.35);
-}
-@media (prefers-color-scheme: light){
-  :root{
-    --bg:#ece7db; --bg2:#e2dccb; --card:#faf7ef; --card2:#f1ebdb;
-    --ink:#26231c; --sub:#5d574a; --faint:#8a8271;
-    --line:#d5cdb8; --amber:#b97a1e; --amber-ink:#fff8ec;
-    --red:#b44a3a; --green:#4f7d3a; --blue:#3f6d8f;
-    --chip:#efe8d6; --input:#fffdf6;
-    --shadow:0 10px 26px rgba(80,66,30,.14);
-  }
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
-  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
-button,input,select{min-height:40px;font:inherit}
-a{color:var(--amber)}
-.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 64px}
-
-/* top status */
-.statusbar{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:14px}
-.stat{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
-.stat .n{font-family:"Shippori Mincho B1",serif;font-size:30px;font-weight:800;line-height:1.1}
-.stat .l{color:var(--sub);font-size:12.5px;font-weight:700;margin-top:2px}
-.stat.hot{border-color:var(--amber)}
-.stat.hot .n{color:var(--amber)}
-.notice{background:var(--card2);border:1px dashed var(--amber);border-radius:12px;
-  padding:11px 14px;font-size:13.5px;line-height:1.65;color:var(--sub);margin-bottom:16px}
-.notice b{color:var(--ink)}
-
-/* tabs */
-.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 10px;
-  display:flex;gap:8px;flex-wrap:wrap}
-.tab{flex:1 1 auto;border:1px solid var(--line);background:var(--card);color:var(--sub);
-  border-radius:999px;padding:9px 12px;font-weight:900;font-size:14px;cursor:pointer;white-space:nowrap}
-.tab[aria-selected="true"]{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
-.tab .cnt{display:inline-block;margin-left:6px;font-size:11.5px;padding:1px 7px;border-radius:999px;
-  background:var(--chip);color:var(--sub);vertical-align:1px}
-.tab[aria-selected="true"] .cnt{background:rgba(0,0,0,.18);color:inherit}
-
-.panel{display:none}
-.panel.on{display:block}
-h2{font-family:"Shippori Mincho B1",serif;font-size:24px;margin:18px 0 6px}
-.lead{color:var(--sub);line-height:1.75;font-size:14.5px;margin:0 0 16px;max-width:760px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
-.empty{text-align:center;padding:38px 18px;color:var(--sub)}
-.empty .big{font-family:"Shippori Mincho B1",serif;font-size:22px;color:var(--ink);margin-bottom:8px}
-.empty p{margin:0 auto;max-width:520px;line-height:1.75;font-size:14px}
-
-/* criteria / flow rows */
-.rows{display:grid;gap:0}
-.row{display:flex;gap:14px;padding:13px 2px;border-bottom:1px solid var(--line);align-items:flex-start}
-.row:last-child{border-bottom:0}
-.row .k{flex:0 0 168px;font-weight:900;font-size:14px}
-.row .v{color:var(--sub);font-size:14px;line-height:1.7}
-.badge{display:inline-block;font-size:11.5px;font-weight:900;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--sub)}
-.badge.wait{background:var(--amber);color:var(--amber-ink)}
-.badge.zero{border:1px solid var(--line);background:transparent}
-
-/* search */
-.searchbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.searchbar input[type="search"]{flex:2 1 240px;background:var(--input);color:var(--ink);
-  border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.searchbar select{flex:1 1 150px;background:var(--input);color:var(--ink);
-  border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.tablehead,.trow{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:10px;padding:11px 4px;font-size:13.5px}
-.tablehead{color:var(--faint);font-weight:900;border-bottom:2px solid var(--line)}
-.trow{border-bottom:1px solid var(--line);color:var(--sub)}
-@media(max-width:720px){
-  .tablehead{display:none}
-  .trow{grid-template-columns:1fr 1fr}
-  .row{flex-direction:column;gap:3px}
-  .row .k{flex:none}
-}
-
-/* karte */
-.karte-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:720px){.karte-grid{grid-template-columns:1fr}}
-.field{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--card2)}
-.field .fl{font-size:12px;font-weight:900;color:var(--faint);letter-spacing:.04em}
-.field .fv{margin-top:4px;font-size:15px;color:var(--sub)}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:520px){.fields{grid-template-columns:1fr}}
-h3{font-size:16px;margin:0 0 12px}
-h3 .sub{color:var(--faint);font-size:12.5px;font-weight:700;margin-left:8px}
-.timeline{color:var(--sub);font-size:14px;line-height:1.8}
-.timeline li{margin-bottom:6px}
-
-/* posts */
-.post{margin-bottom:22px}
-.post-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-.post-head .no{font-family:"Shippori Mincho B1",serif;font-size:20px;font-weight:800}
-.post-head .genre{font-weight:900}
-.post-head .meta{margin-left:auto;color:var(--faint);font-size:12.5px;font-weight:700}
-.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
-.side{border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
-.side.src{background:var(--card2)}
-.side.mine{border-color:var(--amber)}
-.side .sh{font-size:11.5px;font-weight:900;letter-spacing:.08em;color:var(--faint);margin-bottom:8px}
-.side.mine .sh{color:var(--amber)}
-.srcname{font-weight:900;font-size:15px;line-height:1.5;word-break:break-all}
-.srcmetrics{color:var(--sub);font-size:12.5px;line-height:1.7;margin:6px 0}
-.srclinks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
-.srclinks a{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:999px;
-  border:1px solid var(--amber);text-decoration:none;font-weight:900;font-size:12.5px}
-.srclinks a:active{background:var(--amber);color:var(--amber-ink)}
-.quote{font-family:"Shippori Mincho B1",serif;font-size:15px;line-height:1.95;white-space:pre-wrap;word-break:break-word}
-.srcquote{color:var(--sub);font-size:13.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
-.analysis{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;
-  display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
-.analysis div{white-space:pre-wrap;font-size:13.5px;line-height:1.75;color:var(--sub)}
-.analysis b{color:var(--ink);display:block;font-size:12.5px;margin-bottom:2px}
-.analysis .warn b{color:var(--red)}
-@media(max-width:640px){
-  .compare{gap:8px}
-  .side{padding:10px}
-  .quote{font-size:13px;line-height:1.85}
-  .srcquote{font-size:12px}
-  .srcname{font-size:13px}
-  .analysis{grid-template-columns:1fr}
-  .post-head .meta{margin-left:0;width:100%}
-}
-
-/* numbers */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
-.kpi .n{font-family:"Shippori Mincho B1",serif;font-size:34px;font-weight:800}
-.kpi .l{color:var(--sub);font-size:13px;font-weight:700}
-.kpi .d{color:var(--faint);font-size:12px;margin-top:4px;line-height:1.6}
-.funnel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:900;font-size:14px}
-.funnel .step{background:var(--chip);border-radius:12px;padding:10px 14px}
-.funnel .arrow{color:var(--faint)}
-footer{color:var(--faint);font-size:12.5px;line-height:1.8;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
-</style>
-</head>
-<body>
-<div class="wrap">
-
-  <div class="statusbar" aria-label="現在の状態">
-    <div class="stat"><div class="n">0人</div><div class="l">公式LINE登録（顧客）</div></div>
-    <div class="stat"><div class="n">0件</div><div class="l">無料鑑定 送付済み</div></div>
-    <div class="stat"><div class="n">¥0</div><div class="l">売上（購入0件）</div></div>
-    <div class="stat hot"><div class="n">6本</div><div class="l">Threads投稿 確認待ち</div></div>
-  </div>
-
-  <div class="notice"><b>この公開ページは閲覧用です。</b>入力したデータは保存されません。顧客データの登録・保存は、元のCRM画面（保存機能のある画面）で行ってください。ここでは、顧客カルテ・投稿管理・数字の全体をネットで確認できます。</div>
-
-  <nav class="tabs" role="tablist" aria-label="CRM">
-    <button class="tab" role="tab" aria-selected="true" data-tab="today">今日声をかける人<span class="cnt">0人</span></button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="customers">顧客一覧と検索<span class="cnt">0人</span></button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="karte">一人のカルテ</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="posts">投稿管理<span class="cnt">6本</span></button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="numbers">数字</button>
-  </nav>
-
-  <!-- 今日声をかける人 -->
-  <section class="panel on" id="panel-today">
-    <h2>今日声をかける人</h2>
-    <p class="lead">「次に声をかける日」が今日以前になっている人と、鑑定を送ったまま返事待ちの人が、ここに自動で並ぶ設計です。今は顧客が0人のため、対象者はいません。</p>
-    <div class="card empty">
-      <div class="big">今日、声をかける人はいません</div>
-      <p>公式LINEに登録した人が入ると、カルテの「次に声をかける日」と鑑定の送付状態から、ここに対象者が出ます。</p>
-    </div>
-    <div class="card">
-      <h3>ここに並ぶ条件<span class="sub">設計</span></h3>
-      <div class="rows">
-        <div class="row"><div class="k">フォローの期限</div><div class="v">カルテの「次に声をかける日」が今日以前の人。期限を過ぎた順に上へ。</div></div>
-        <div class="row"><div class="k">鑑定の返事待ち</div><div class="v">無料鑑定・本鑑定を送付済みで、相手の返信がまだない人。送付日から何日経ったかを表示。</div></div>
-        <div class="row"><div class="k">未対応の相談</div><div class="v">公式LINEで悩みを受け取ったのに、鑑定をまだ送っていない人。</div></div>
-        <div class="row"><div class="k">ブロック中の人</div><div class="v">ブロック状態の人は対象から外し、件数だけ別に数える。</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 顧客一覧と検索 -->
-  <section class="panel" id="panel-customers">
-    <h2>顧客一覧と検索</h2>
-    <p class="lead">公式LINEに入った人を一人ずつ管理する一覧です。名前・悩み・状態で探せる設計ですが、現在は登録0人のため、検索しても結果は出ません。</p>
-    <div class="searchbar">
-      <input type="search" id="q" placeholder="名前・呼んでほしい名前・悩みの言葉で検索" aria-label="顧客検索">
-      <select id="f-status" aria-label="状態で絞り込む">
-        <option>状態：すべて</option><option>登録直後</option><option>相談受付済み</option>
-        <option>無料鑑定 送付済み</option><option>本鑑定 購入済み</option><option>ブロック中</option>
-      </select>
-      <select id="f-genre" aria-label="悩みで絞り込む">
-        <option>悩み：すべて</option><option>復縁</option><option>不倫・夫婦関係</option>
-        <option>婚活</option><option>家族・自分後回し</option><option>その他</option>
-      </select>
-    </div>
-    <div class="card">
-      <div class="tablehead"><div>表示名 / 呼んでほしい名前</div><div>悩み</div><div>状態</div><div>登録日・流入投稿</div><div>次に声をかける日</div></div>
-      <div class="empty" id="cust-empty">
-        <div class="big">顧客はまだ0人です</div>
-        <p id="cust-msg">公式LINEの登録が始まると、ここに一人ずつ並びます。架空の顧客は入れていません。</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 一人のカルテ -->
-  <section class="panel" id="panel-karte">
-    <h2>一人のカルテ</h2>
-    <p class="lead">一人分の記録の項目設計です。まだ顧客がいないため、値はすべて未登録です。公式LINEで聞く「名前・生年月日・悩み・理想の未来」が、そのままこのカルテに入ります。</p>
-
-    <div class="card">
-      <h3>基本情報</h3>
-      <div class="fields">
-        <div class="field"><div class="fl">LINEユーザーID</div><div class="fv">未登録</div></div>
-        <div class="field"><div class="fl">表示名</div><div class="fv">未登録</div></div>
-        <div class="field"><div class="fl">呼んでほしい名前</div><div class="fv">未登録</div></div>
-        <div class="field"><div class="fl">生年月日</div><div class="fv">未登録</div></div>
-        <div class="field"><div class="fl">登録日</div><div class="fv">未登録</div></div>
-        <div class="field"><div class="fl">流入投稿（どのThreads投稿から来たか）</div><div class="fv">未登録</div></div>
-        <div class="field"><div class="fl">ブロック状態</div><div class="fv">未登録</div></div>
-        <div class="field"><div class="fl">理想の未来（初回に聞く）</div><div class="fv">未登録</div></div>
-      </div>
-    </div>
-
-    <div class="karte-grid">
-      <div class="card">
-        <h3>相談履歴<span class="sub">0件</span></h3>
-        <ul class="timeline"><li>相談はまだありません。受けた日・悩みの種類・内容の要約が時系列で残ります。</li></ul>
-      </div>
-      <div class="card">
-        <h3>鑑定履歴と送付状態<span class="sub">0件</span></h3>
-        <ul class="timeline"><li>鑑定はまだありません。無料鑑定／本鑑定の別、作成日、送付日、送付状態（未送付・送付済み・返信あり）が残ります。</li></ul>
-      </div>
-      <div class="card">
-        <h3>購入履歴<span class="sub">0件・合計¥0</span></h3>
-        <ul class="timeline"><li>購入はまだありません。買った日・商品名・金額が残ります。</li></ul>
-      </div>
-      <div class="card">
-        <h3>個別メッセージ<span class="sub">0件</span></h3>
-        <ul class="timeline"><li>個別に送ったメッセージと、その反応が残ります。</li></ul>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>次に声をかける日</h3>
-      <div class="fields">
-        <div class="field"><div class="fl">次に声をかける日</div><div class="fv">未設定</div></div>
-        <div class="field"><div class="fl">声をかける理由・メモ</div><div class="fv">未設定（例：無料鑑定の感想を聞く、本鑑定の案内）</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 投稿管理 -->
-  <section class="panel" id="panel-posts">
-    <h2>投稿管理</h2>
-    <p class="lead">Threads投稿の下書き・投稿済み・インプレッションを管理する場所です。今は試作6本がすべて「確認待ち」で、投稿はまだしていません。インプレッションは未測定です。各投稿は、左がモデリング元、右が完成投稿の左右対比で、下に分析と意図を付けています。</p>
-    <div id="post-list"></div>
-  </section>
-
-  <!-- 数字 -->
-  <section class="panel" id="panel-numbers">
-    <h2>数字</h2>
-    <p class="lead">2026年12月22日時点の実数です。まだ何も始まっていないので、きれいに0です。盛っていません。</p>
-    <div class="kpis">
-      <div class="kpi"><div class="n">0人</div><div class="l">公式LINE登録</div><div class="d">顧客カルテの人数と一致</div></div>
-      <div class="kpi"><div class="n">0件</div><div class="l">無料鑑定 送付</div><div class="d">送付状態「送付済み」の件数</div></div>
-      <div class="kpi"><div class="n">0件</div><div class="l">購入</div><div class="d">本鑑定などの購入件数</div></div>
-      <div class="kpi"><div class="n">¥0</div><div class="l">売上</div><div class="d">購入履歴の合計</div></div>
-      <div class="kpi"><div class="n">6本</div><div class="l">投稿 確認待ち</div><div class="d">投稿済み 0本</div></div>
-      <div class="kpi"><div class="n">未測定</div><div class="l">インプレッション</div><div class="d">投稿後に実測を入れる</div></div>
-    </div>
-    <div class="card">
-      <h3>導線の流れと、今の数字</h3>
-      <div class="funnel">
-        <span class="step">Threads投稿 6本（確認待ち）</span><span class="arrow">→</span>
-        <span class="step">固定投稿</span><span class="arrow">→</span>
-        <span class="step">公式LINE登録 0人</span><span class="arrow">→</span>
-        <span class="step">無料鑑定 送付 0件</span><span class="arrow">→</span>
-        <span class="step">購入 0件・売上¥0</span>
-      </div>
-      <p class="lead" style="margin:14px 0 0">投稿ごとのインプレッションと、どの投稿からLINE登録が来たか（流入投稿）を結び付けて、伸びた投稿と売れた投稿が同じかどうかを見られる設計です。</p>
-    </div>
-  </section>
-
-  <footer>
-    アネゴCRM（閲覧用公開ページ）／ 顧客0人・投稿6本確認待ち・インプレッション未測定（2026年12月22日時点）<br>
-    このページの入力は保存されません。顧客データの保存は元のCRM画面で行ってください。
-  </footer>
-</div>
-
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アネゴCRM</title><style>
+body{font-family:-apple-system,sans-serif;margin:0;background:#111;color:#eee}header{padding:16px}h1{margin:0;font-size:22px}
+nav{display:flex;gap:8px;padding:0 16px;flex-wrap:wrap}button{background:#333;color:#eee;border:1px solid #555;border-radius:8px;padding:8px 14px;cursor:pointer}
+button.on{background:#c0392b}main{padding:16px}.card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.row{grid-template-columns:1fr 1fr}}
+textarea,input,select{width:100%;background:#222;color:#eee;border:1px solid #444;border-radius:8px;padding:8px;box-sizing:border-box}
+textarea{min-height:220px;line-height:1.6;white-space:pre-wrap}.meta{color:#aaa;font-size:13px}a{color:#7ab8ff}
+label{font-size:13px;color:#aaa;display:block;margin:8px 0 4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.big{font-size:28px;font-weight:700}
+</style></head><body>
+<header><h1>アネゴCRM</h1><p class="meta">このページで直接編集できます。編集内容はこのブラウザに自動保存されます。</p></header>
+<nav id="nav"></nav><main id="main"></main>
 <script>
-var tabs=document.querySelectorAll('.tab');
-tabs.forEach(function(t){
-  t.addEventListener('click',function(){
-    tabs.forEach(function(x){x.setAttribute('aria-selected','false')});
-    t.setAttribute('aria-selected','true');
-    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});
-    document.getElementById('panel-'+t.dataset.tab).classList.add('on');
-    window.scrollTo({top:0,behavior:'smooth'});
-  });
-});
-var q=document.getElementById('q'),msg=document.getElementById('cust-msg');
-function searchMsg(){
-  var v=q.value.trim();
-  msg.textContent=v?('「'+v+'」に一致する顧客はいません。現在、顧客は0人です。')
-    :'公式LINEの登録が始まると、ここに一人ずつ並びます。架空の顧客は入れていません。';
+const KEY='anego-crm-v1';
+const seed={posts:[
+{n:1,status:'確認待ち',persona:'復縁',model:'みこと @mikoto_uranai11',url:'https://www.instagram.com/reel/DghQAgjgWTO/',reaction:'いいね最大2,468',analysis:'場面の言い当て。構成：場面→感情→理由→行動。弱点：1行目が元に近い',body:`あの人と最後に会った夜、もう同じようには笑えへんのかもしれん、と思ったやろ。\n\n帰り道、振り返っても姿はもう見えへんかった。\n\nあたしは酒の席で、そういう背中を何度も見てきた。\n笑えへんかったのは、気持ちが終わったからやない。\n言いたいことを飲み込んだまま、笑おうとしたからや。\n\n復縁したいなら、まず飲み込んだ一言を思い出してみ。\n相手に送る前に、あたしに聞かせてみ。\nその一言の裏に、あんたの本音がある。`,imp:'',likes:'',line:''},
+{n:2,status:'確認待ち',persona:'復縁',model:'@akiha8888',url:'https://www.instagram.com/akiha8888/',reaction:'いいね最大2,206',analysis:'読者の問いを1行目に。答えの軸を本音にずらした。弱点：1行目がほぼ元と同じ',body:`あんたが離れたら、あの人は追いかけてくるか。\n\nあたしの答えは、追いかけるかどうかやない。\n離れたあんたが、自分の本音で離れたかどうかや。\n\n寂しさで離れるふりをしたら、相手には伝わる。\n酒の席で本音が出るのと同じで、態度にも今のあんたが出る。\n\nほんまに離れる時は、静かや。\n説明も、試しもいらん。\n\nあんたは今、どっちの離れ方をしとる？`,imp:'',likes:'',line:''},
+{n:3,status:'確認待ち',persona:'不倫・夫婦',model:'サレ妻 @saretuma.kanami',url:'https://www.instagram.com/p/CU4kncGLYhH/',reaction:'いいね最大1,917',analysis:'当事者の属人性。肯定してから期限という行動',body:`はじめまして、やないねん。\nあんたとは、もう何年もこの話をしとる気がする。\n\n「妻とは終わってる」\nその言葉を信じて待つ夜、\nあんたは自分の時間を誰に預けとるんや。\n\nあたしは責めへん。\n好きになった側が悪いわけやない。\n\nただ、待つなら期限を決めなはれ。\n期限のない待ちは、相手の都合に合わせる生き方や。\n\nあんたの人生は、あんたが決めるもんやで。`,imp:'',likes:'',line:''},
+{n:4,status:'確認待ち',persona:'婚活',model:'@oyayubi_tarot',url:'https://www.instagram.com/reel/DglRovttObe/',reaction:'いいね最大1,352',analysis:'思想の問い。婚活の条件論を心の穏やかさに置換。弱点：1行目が元に近い',body:`豊かって何やろうね。\n\n婚活で条件を並べるほど、あんたの心は穏やかになっとるか。\n\nあたしは酒の席で見てきた。\n長く続く二人は、条件が合うた二人やない。\n黙って座っとっても疲れへん二人や。\n\n次に会う人とは、質問攻めにせんとき。\n帰り道、あんたの心が穏やかやったかどうか。\n\nそれが、あんたにとっての豊かさやで。`,imp:'',likes:'',line:''},
+{n:5,status:'確認待ち',persona:'自分後回し',model:'なにわ占い @naniwa_uranai_maido',url:'https://www.instagram.com/reel/DbsZVaJTg49/',reaction:'いいね最大2,820',analysis:'関西弁の語りかけ。肯定→理由→小さな一言。弱点：1行目が元と同じ',body:`やっと準備が整ったね。\nここから楽しんでいこな。\n\n断れへんあんたが、自分の本音を言う準備や。\n\n嫌われるのが怖いだけや、って自分を責めてへんか。\nあたしは違うと思う。\nあんたは相手が困る顔を見るのがつらいんや。\nそれは人の気持ちが分かる力や。\n\n今度頼まれたら即答せんとき。\n「明日返事するわ」この一言からや。`,imp:'',likes:'',line:''},
+{n:6,status:'確認待ち',persona:'自己紹介',model:'社不ぼっち @shafu_reishi',url:'https://www.threads.com/@shafu_reishi/post/DhNWlm7oOku',reaction:'いいね11',analysis:'弱さ開示は外し、宣言→根拠→提供価値→誘導',body:`あたしは甘い言葉で安心させる占い師やない。\n\n酒の席では人の本性が出る。\n酔うと、隠しとった本音が態度に出る。\nその席で何年も男女関係を見てきたから、\nあんたの相手が何を考えとるか、理由まで視える。\n\nそれはあんたの思い込みや、と言う時もある。\nその代わり、場面ごとにどう動いたらええかまで伝える。\n\n恋愛で動けんくなっとるなら、固定投稿から来なはれ。\nかんぺぃ`,imp:'',likes:'',line:''}
+],customers:[]};
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||seed;
+let tab='投稿管理';
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){
+ const tabs=['投稿管理','顧客カルテ','数字'];
+ nav.innerHTML=tabs.map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join('')
+ +`<button onclick="addPost()">＋投稿を追加</button><button onclick="addCustomer()">＋顧客を追加</button><button onclick="exportData()">書き出し</button>`;
+ if(tab=='投稿管理'){
+  main.innerHTML=db.posts.map((p,i)=>`<div class="card"><b>${p.n}. ${esc(p.persona)}</b> <span class="meta">${esc(p.status)}</span>
+  <div class="row"><div><label>モデリング元</label><input value="${esc(p.model)}" oninput="db.posts[${i}].model=this.value;save()">
+  <label>元の投稿リンク</label><input value="${esc(p.url)}" oninput="db.posts[${i}].url=this.value;save()"> <a href="${esc(p.url)}" target="_blank">開く</a>
+  <label>元の反応</label><input value="${esc(p.reaction)}" oninput="db.posts[${i}].reaction=this.value;save()">
+  <label>分析・意図</label><textarea style="min-height:100px" oninput="db.posts[${i}].analysis=this.value;save()">${esc(p.analysis)}</textarea></div>
+  <div><label>完成投稿（ここを直接編集）</label><textarea oninput="db.posts[${i}].body=this.value;save()">${esc(p.body)}</textarea>
+  <div class="grid"><div><label>状態</label><select onchange="db.posts[${i}].status=this.value;save()">${['下書き','確認待ち','予約済み','投稿済み'].map(s=>`<option ${s==p.status?'selected':''}>${s}</option>`).join('')}</select></div>
+  <div><label>インプ</label><input value="${esc(p.imp)}" oninput="db.posts[${i}].imp=this.value;save()"></div>
+  <div><label>いいね</label><input value="${esc(p.likes)}" oninput="db.posts[${i}].likes=this.value;save()"></div>
+  <div><label>LINE登録数</label><input value="${esc(p.line)}" oninput="db.posts[${i}].line=this.value;save()"></div></div>
+  <button onclick="navigator.clipboard.writeText(db.posts[${i}].body);alert('コピーしました')">投稿をコピー</button>
+  <button onclick="if(confirm('消しますか')){db.posts.splice(${i},1);save();render()}">削除</button></div></div></div>`).join('');
+ } else if(tab=='顧客カルテ'){
+  main.innerHTML=db.customers.length?db.customers.map((c,i)=>`<div class="card"><div class="grid">
+  ${[['name','名前'],['birth','生年月日'],['reg','登録日'],['source','流入投稿No'],['next','次に声をかける日']].map(([k,l])=>`<div><label>${l}</label><input value="${esc(c[k])}" oninput="db.customers[${i}].${k}=this.value;save()"></div>`).join('')}
+  </div><label>悩み</label><textarea style="min-height:80px" oninput="db.customers[${i}].worry=this.value;save()">${esc(c.worry)}</textarea>
+  <label>理想の未来</label><textarea style="min-height:60px" oninput="db.customers[${i}].ideal=this.value;save()">${esc(c.ideal)}</textarea>
+  <label>鑑定・購入履歴</label><textarea style="min-height:80px" oninput="db.customers[${i}].history=this.value;save()">${esc(c.history)}</textarea>
+  <button onclick="if(confirm('消しますか')){db.customers.splice(${i},1);save();render()}">削除</button></div>`).join('')
+  :'<div class="card">顧客はまだ0人です。「＋顧客を追加」から入れられます。</div>';
+ } else {
+  main.innerHTML=`<div class="grid">
+  <div class="card"><div class="big">${db.customers.length}人</div>公式LINE登録</div>
+  <div class="card"><div class="big">${db.posts.length}本</div>Threads投稿</div>
+  <div class="card"><div class="big">${db.posts.filter(p=>p.status=='投稿済み').length}本</div>投稿済み</div>
+  <div class="card"><div class="big">${db.posts.reduce((a,p)=>a+(+p.imp||0),0)}</div>インプ合計</div></div>`;
+ }
 }
-q.addEventListener('input',searchMsg);
-document.getElementById('f-status').addEventListener('change',searchMsg);
-document.getElementById('f-genre').addEventListener('change',searchMsg);
-
-var POSTS=[
-{no:1,genre:'復縁',
- src:'みこと @mikoto_uranai11',metrics:'Instagram／フォロワー8,269／いいね最大2,468（フォロワー比0.30）',
- links:[['プロフィール','https://www.instagram.com/mikoto_uranai11/'],['代表投稿','https://www.instagram.com/reel/DghQAgjgWTO/']],
- srcText:'元の掴み：「あの人と最後に会った時、もう二度と同じようには笑えへんのかもしれないと思った。帰り道で振り返っても、姿はもう見えなかった」\n\n型：恋愛物語型。参加装置は星座・保存・コメントに「素直」・公式LINE。',
- mine:'あの人と最後に会った夜、\nもう同じようには笑えへんのかもしれん、と思ったやろ。\n\n帰り道、振り返っても姿はもう見えへんかった。\n\nあたしは酒の席で、そういう背中を何度も見てきた。\n\n笑えへんかったのは、気持ちが終わったからやない。\n言いたいことを飲み込んだまま、笑おうとしたからや。\n\n復縁したいなら、まず飲み込んだ一言を思い出してみ。\n相手に送る前に、あたしに聞かせてみ。\n\nその一言の裏に、あんたの本音がある。',
- why:'場面の言い当てで入るから、読者が「自分のことや」と止まる。物語型は感情移入が先に起き、占いの説明なしで読ませ切れる。',
- kept:'場面から入る恋愛物語型の構成（場面→感情の理由→肯定→小さな行動）。',
- changed:'星座・ランキング・保存の参加装置を外し、理由を「言いたいことを飲み込んだから」に置き換え。最後の行動を「飲み込んだ一言を思い出す」にして、鑑定相談への入口にした。',
- warn:'1行目が元の掴みに近い。型は残しつつ、1行目をあたしの言葉に作り替える余地がある。'},
-{no:2,genre:'復縁',
- src:'@akiha8888',metrics:'Instagram／フォロワー10,233／いいね最大2,206（フォロワー比0.22）',
- links:[['プロフィール','https://www.instagram.com/akiha8888/']],
- srcText:'元の掴み：「あなたが離れたら、あの人は追いかけてくる？」\n\n型：読者への問いかけ型。答えを知りたくて読み進める。',
- mine:'あんたが離れたら、あの人は追いかけてくるか。\n\nあたしの答えは、追いかけるかどうかやない。\n離れたあんたが、自分の本音で離れたかどうかや。\n\n寂しさで離れるふりをしたら、相手には伝わる。\n酒の席で本音が出るのと同じで、態度にも今のあんたが出る。\n\nほんまに離れる時は、静かや。\n説明も、試しもいらん。\n\nあんたは今、どっちの離れ方をしとる？',
- why:'読者自身の行動を問う1行目は、自分事として止まる。答えを引っ張る構造が最後まで読ませる。',
- kept:'問いかけで入って、答えの軸をずらして返す構成。',
- changed:'答えを「追うかどうか」から「本音で離れたかどうか」にずらし、相手の反応待ちから自分の本音へ視点を移した。酒席の本音という、あたしの根拠を接続した。',
- warn:'1行目はほぼ元と同じ。問い自体をあたしの言葉に替える余地がある。'},
-{no:3,genre:'不倫・夫婦',
- src:'サレ妻 @saretuma.kanami',metrics:'Instagram／フォロワー8,165／いいね最大1,917（フォロワー比0.23）',
- links:[['プロフィール','https://www.instagram.com/saretuma.kanami/'],['代表投稿','https://www.instagram.com/p/CU4kncGLYhH/']],
- srcText:'元の掴み：「はじめまして」\n\n型：当事者として物語を語る型。体験者の言葉として信頼される。',
- mine:'はじめまして、やないねん。\nあんたとは、もう何年もこの話をしとる気がする。\n\n「妻とは終わってる」\nその言葉を信じて待つ夜、\nあんたは自分の時間を誰に預けとるんや。\n\nあたしは責めへん。\n好きになった側が悪いわけやない。\n\nただ、待つなら期限を決めなはれ。\n期限のない待ちは、相手の都合に合わせる生き方や。\n\nあんたの人生は、あんたが決めるもんやで。',
- why:'当事者の物語は「分かってくれる人」として読まれる。責めない姿勢が、言いにくい悩みの受け皿になる。',
- kept:'当事者に寄り添って語る入りと、責めない肯定の置き方。',
- changed:'待つ側の話として書き直し、最後を「期限を決める」という具体的な行動に変えた。思い込みを切り、場面ごとの行動まで示す、あたしの鑑定の形に寄せた。',
- warn:''},
-{no:4,genre:'婚活',
- src:'@oyayubi_tarot',metrics:'Instagram／フォロワー7,383／いいね最大1,352（フォロワー比0.18）',
- links:[['プロフィール','https://www.instagram.com/oyayubi_tarot/'],['代表投稿','https://www.instagram.com/reel/DglRovttObe/']],
- srcText:'元の掴み：「豊かってなんだろうね。心が穏やかに笑って過ごせることが1番よ」\n\n型：思想の問いから入る型。how-toではなく生き方の話として保存・共感される。',
- mine:'豊かって何やろうね。\n\n婚活で条件を並べるほど、\nあんたの心は穏やかになっとるか。\n\nあたしは酒の席で見てきた。\n長く続く二人は、条件が合うた二人やない。\n黙って座っとっても疲れへん二人や。\n\n次に会う人とは、質問攻めにせんとき。\n帰り道、あんたの心が穏やかやったかどうか。\n\nそれが、あんたにとっての豊かさやで。',
- why:'思想の問いは、悩みの当事者以外にも届く。条件婚活への疲れに、別の物差しを渡すから共感される。',
- kept:'思想の問い→自分の物差しの提示、という構成。',
- changed:'婚活の条件の話に置き換え、物差しを「帰り道の心の穏やかさ」に具体化した。酒席で見てきた二人の姿を根拠にした。',
- warn:'1行目が元に近い。問いの言葉をあたし流に替える余地がある。'},
-{no:5,genre:'家族・自分後回し',
- src:'なにわ占い @naniwa_uranai_maido',metrics:'Instagram／フォロワー10,655／いいね最大2,820（フォロワー比0.26）',
- links:[['プロフィール','https://www.instagram.com/naniwa_uranai_maido/'],['代表投稿','https://www.instagram.com/reel/DbsZVaJTg49/']],
- srcText:'元の掴み：「やっと準備が整ったね、ここから楽しんでいこな」\n\n型：関西弁の語りかけ型。距離の近さと肯定で読者を掴む。',
- mine:'やっと準備が整ったね。\nここから楽しんでいこな。\n\n断れへんあんたが、自分の本音を言う準備や。\n\n嫌われるのが怖いだけや、って自分を責めてへんか。\nあたしは違うと思う。\n\nあんたは相手が困る顔を見るのがつらいんや。\nそれは人の気持ちが分かる力や。\n\n今度頼まれたら即答せんとき。\n「明日返事するわ」\nこの一言からや。',
- why:'関西弁の語りかけは属人性が強く、フォロー理由になる。肯定から入るので、自己否定している読者に刺さる。',
- kept:'関西弁の語りかけと、肯定から入る構成。',
- changed:'断れない人の話に置き換え、「嫌われるのが怖い」という思い込みを「相手が困る顔を見るのがつらい」に切り替えた。最後は「明日返事するわ」という小さな行動で締めた。',
- warn:'1行目は元と同じ。語りかけの言葉をあたしのものに替える余地がある。'},
-{no:6,genre:'自己紹介',
- src:'社不ぼっち @shafu_reishi',metrics:'Threads／対象投稿いいね11（反応が小さい投稿）',
- links:[['モデリング元の投稿','https://www.threads.com/@shafu_reishi/post/DhNWlm7oOku']],
- srcText:'元の内容：すごい占い師ではなくダメ人間だが、目の前の一人に幸せになってほしい、という弱さ開示型。',
- mine:'あたしは甘い言葉で安心させる占い師やない。\n\n酒の席では人の本性が出る。\n酔うと、隠しとった本音が態度に出る。\n\nその席で何年も男女関係を見てきたから、\nあんたの相手が何を考えとるか、理由まで視える。\n\nそれはあんたの思い込みや、と言う時もある。\nその代わり、場面ごとにどう動いたらええかまで伝える。\n\n恋愛で動けんくなっとるなら、固定投稿から来なはれ。\n\nかんぺぃ',
- why:'自己紹介は「何者か」より「何をしないか・何ができるか」の宣言が、合う読者を選別して集める。',
- kept:'自分の立ち位置を宣言して、合う読者だけを呼ぶ構成。',
- changed:'弱さ開示は、会員制某館の元No1という権威性と合わないため外した。「甘い言葉で安心させる占い師やない」という、やらないことの宣言に変え、酒席で本性を見てきた根拠と、固定投稿への誘導を置いた。',
- warn:'元の投稿自体はいいね11と反応が小さい。型の参考であって、伸びた実例ではない点に注意。'}
-];
-
-var list=document.getElementById('post-list');
-POSTS.forEach(function(p){
-  var links=p.links.map(function(l){
-    return '<a href="'+l[1]+'" target="_blank" rel="noopener noreferrer">'+l[0]+'を開く ↗</a>';
-  }).join('');
-  var warn=p.warn?'<div class="warn"><b>弱点・注意</b>'+p.warn+'</div>':'';
-  var el=document.createElement('article');
-  el.className='card post';
-  el.innerHTML=
-   '<div class="post-head"><span class="no">'+p.no+'</span><span class="genre">'+p.genre+'</span>'
-   +'<span class="badge wait">確認待ち</span><span class="badge zero">インプレッション未測定</span>'
-   +'<span class="meta">状態：下書き（未投稿）／投稿日時：未定</span></div>'
-   +'<div class="compare">'
-   +'<div class="side src"><div class="sh">左：モデリング元</div>'
-   +'<div class="srcname">'+p.src+'</div><div class="srcmetrics">'+p.metrics+'</div>'
-   +'<div class="srclinks">'+links+'</div>'
-   +'<div class="srcquote">'+p.srcText+'</div></div>'
-   +'<div class="side mine"><div class="sh">右：完成投稿（あたし）</div>'
-   +'<div class="quote">'+p.mine+'</div></div>'
-   +'</div>'
-   +'<div class="analysis">'
-   +'<div><b>元が伸びた理由（分析）</b>'+p.why+'</div>'
-   +'<div><b>残した型</b>'+p.kept+'</div>'
-   +'<div><b>変えたところ・意図</b>'+p.changed+'</div>'
-   +warn
-   +'</div>';
-  list.appendChild(el);
-});
-</script>
-</body>
-</html>
+function addPost(){db.posts.push({n:db.posts.length+1,status:'下書き',persona:'',model:'',url:'',reaction:'',analysis:'',body:'',imp:'',likes:'',line:''});save();tab='投稿管理';render()}
+function addCustomer(){db.customers.push({name:'',birth:'',reg:'',source:'',next:'',worry:'',ideal:'',history:''});save();tab='顧客カルテ';render()}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='anego-crm.json';a.click()}
+render();
+</script></body></html>
