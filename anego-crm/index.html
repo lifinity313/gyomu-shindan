@@ -1,18 +1,18 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>アネゴCRM</title><style>
-body{font-family:-apple-system,sans-serif;margin:0;background:#111;color:#eee}header{padding:16px}h1{margin:0;font-size:22px}
-nav{display:flex;gap:8px;padding:0 16px;flex-wrap:wrap}button{background:#111;color:#eee;border:1px solid #bbb;border-radius:8px;padding:8px 14px;cursor:pointer}
-button.on{background:#c0392b;color:#fff}main{padding:16px}.card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px;margin-bottom:14px}
+body{font-family:-apple-system,sans-serif;margin:0;background:#fff;color:#111}header{padding:16px}h1{margin:0;font-size:22px}
+nav{display:flex;gap:8px;padding:0 16px;flex-wrap:wrap}button{background:#fff;color:#111;border:1px solid #bbb;border-radius:8px;padding:8px 14px;cursor:pointer}
+button.on{background:#111;color:#fff}main{padding:16px}.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:14px;margin-bottom:14px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.row{grid-template-columns:1fr 1fr}}
-textarea,input,select{width:100%;background:#111;color:#eee;border:1px solid #bbb;border-radius:8px;padding:8px;box-sizing:border-box}
-textarea{min-height:220px;line-height:1.6;white-space:pre-wrap}.meta{color:#aaa;font-size:13px}a{color:#7ab8ff}
-label{font-size:13px;color:#aaa;display:block;margin:8px 0 4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+textarea,input,select{width:100%;background:#fff;color:#111;border:1px solid #bbb;border-radius:8px;padding:8px;box-sizing:border-box}
+textarea{min-height:220px;line-height:1.6;white-space:pre-wrap}.meta{color:#555;font-size:13px}a{color:#06c}
+label{font-size:13px;color:#555;display:block;margin:8px 0 4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .big{font-size:28px;font-weight:700}
 </style></head><body>
 <header><h1>アネゴCRM</h1><p class="meta">このページで直接編集できます。編集内容はこのブラウザに自動保存されます。</p></header>
 <nav id="nav"></nav><main id="main"></main>
 <script>
-const KEY='anego-crm-v6';
+const KEY='anego-crm-v7';
 const seed={posts:[
 {n:1,status:'確認待ち',persona:'復縁',modelBody:`あの人と最後に会った時、もう二度と同じようには笑えへんのかもしれないと思った。帰り道で振り返っても、姿はもう見えなかった。`,model:'みこと @mikoto_uranai11',url:'https://www.instagram.com/reel/DghQAgjgWTO/',reaction:'いいね最大2,468',analysis:'場面の言い当て。構成：場面→感情→理由→行動。弱点：1行目が元に近い',body:`あの人と最後に会った夜、もう同じようには笑えへんのかもしれん、と思ったやろ。\n\n帰り道、振り返っても姿はもう見えへんかった。\n\nあたしは酒の席で、そういう背中を何度も見てきた。\n笑えへんかったのは、気持ちが終わったからやない。\n言いたいことを飲み込んだまま、笑おうとしたからや。\n\n復縁したいなら、まず飲み込んだ一言を思い出してみ。\n相手に送る前に、あたしに聞かせてみ。\nその一言の裏に、あんたの本音がある。`,imp:'',likes:'',line:''},
 {n:2,status:'確認待ち',persona:'復縁',modelBody:`あなたが離れたら、あの人は追いかけてくる？`,model:'@akiha8888',url:'https://www.instagram.com/akiha8888/',reaction:'いいね最大2,206',analysis:'読者の問いを1行目に。答えの軸を本音にずらした。弱点：1行目がほぼ元と同じ',body:`あんたが離れたら、あの人は追いかけてくるか。\n\nあたしの答えは、追いかけるかどうかやない。\n離れたあんたが、自分の本音で離れたかどうかや。\n\n寂しさで離れるふりをしたら、相手には伝わる。\n酒の席で本音が出るのと同じで、態度にも今のあんたが出る。\n\nほんまに離れる時は、静かや。\n説明も、試しもいらん。\n\nあんたは今、どっちの離れ方をしとる？`,imp:'',likes:'',line:''},
