@@ -1,23 +1,31 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>アネゴCRM</title><style>
-body{font-family:-apple-system,sans-serif;margin:0;background:#fff;color:#111}header{padding:16px}h1{margin:0;font-size:22px}
-nav{display:flex;gap:8px;padding:0 16px;flex-wrap:wrap}button{background:#fff;color:#111;border:1px solid #bbb;border-radius:8px;padding:8px 14px;cursor:pointer}
-button.on{background:#111;color:#fff}main{padding:16px;max-width:1200px;margin:0 auto;box-sizing:border-box}.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:14px;margin-bottom:14px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.row>*{min-width:0}
-textarea,input,select{width:100%;background:#fff;color:#111;border:1px solid #bbb;border-radius:8px;padding:8px;box-sizing:border-box}
-textarea{line-height:1.6;white-space:pre-wrap;overflow:hidden;resize:none}.meta{color:#555;font-size:13px}a{color:#06c}
-label{font-size:13px;color:#555;display:block;margin:8px 0 4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
-.big{font-size:28px;font-weight:700}
-.day{font-size:26px;font-weight:900;margin:28px 0 6px;padding:12px 14px;background:#111;color:#fff;border-radius:12px}
-.daynote{font-size:16px;font-weight:700;margin:0 0 12px}
-.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
-.card{scroll-margin-top:16px}.jump{display:block;padding:14px;border:2px solid #111;border-radius:12px;margin:8px 0;font-size:20px;font-weight:900;color:#111;text-decoration:none;background:#fff}.jump small{display:block;font-size:16px;font-weight:700;margin-top:4px}.badge{font-size:26px;font-weight:900;padding:6px 12px;border:3px solid #111;border-radius:999px}
-.score{font-size:30px;font-weight:900;padding:6px 14px;background:#fff3cd;border:3px solid #111;border-radius:999px}
+*{box-sizing:border-box}body{font-family:-apple-system,sans-serif;margin:0;background:#fff;color:#111;font-size:14px}
+header{display:flex;align-items:center;gap:8px;padding:4px 8px 0}h1{margin:0;font-size:16px;white-space:nowrap}header p{margin:0}
+nav{display:flex;gap:4px;padding:4px 8px;flex-wrap:wrap}button{background:#fff;color:#111;border:1px solid #bbb;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:13px}
+button.on{background:#111;color:#fff}main{padding:0 8px 8px;max-width:none;margin:0}
+.card{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px;margin:0 0 6px;scroll-margin-top:4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.row>*{min-width:0}
+textarea,input,select{width:100%;background:#fff;color:#111;border:1px solid #bbb;border-radius:4px;padding:4px;font-size:14px}
+textarea{line-height:1.45;white-space:pre-wrap;overflow:hidden;resize:none}.meta{color:#555;font-size:12px}a{color:#06c}
+label{font-size:11px;color:#555;display:block;margin:3px 0 1px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:4px}
+.big{font-size:20px;font-weight:700}
+.day{font-size:16px;font-weight:900;margin:8px 0 2px;padding:4px 8px;background:#111;color:#fff;border-radius:6px}
+.daynote{display:inline;font-size:13px;font-weight:700;margin:0 0 0 8px}
+.head{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 2px}
+.jumps{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:4px;margin-top:4px}
+.jump{display:block;padding:4px 6px;border:1px solid #111;border-radius:6px;font-size:13px;font-weight:900;color:#111;text-decoration:none;background:#fff;line-height:1.35}
+.jump small{display:block;font-size:12px;font-weight:700}
+.badge{font-size:15px;font-weight:900;padding:2px 8px;border:2px solid #111;border-radius:999px}
+.score{font-size:16px;font-weight:900;padding:2px 8px;background:#fff3cd;border:2px solid #111;border-radius:999px}
 .done{background:#d9f2d9}.reserved{background:#dbeafe}.waiting{background:#ffe1e1}
-table{width:100%;border-collapse:collapse;font-size:17px}th,td{border:1px solid #ccc;padding:8px;text-align:left}th{background:#f3f3f3}
-@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .badge{font-size:18px}.score{font-size:24px}}
+.modelbox{white-space:pre-wrap;line-height:1.45;border:1px solid #bbb;border-radius:4px;padding:4px}
+.saverow{display:flex;gap:4px;align-items:center;margin-top:4px;border-top:2px solid #c00;padding-top:4px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #ccc;padding:2px 4px;text-align:left}th{background:#f3f3f3}
+p{margin:2px 0}
+@media(max-width:700px){.badge{font-size:13px}.score{font-size:14px}.jumps{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
 </style></head><body>
-<header><h1>アネゴCRM</h1><p class="meta">編集したら、その投稿カードの「この投稿を保存して予約に反映」を押してください。1本ごとに保存できます。</p></header>
+<header><h1>アネゴCRM</h1><p class="meta">編集したら各カードの保存ボタンを押す（1本ごと）</p></header>
 <nav id="nav"></nav><main id="main"></main>
 <script>
 const KEY='anego-crm-v33';
@@ -38,29 +46,27 @@ function render(){
   const scoreOf=p=>p.score||((p.eval||'').match(/完成度：(\d+)%/)||[])[1]||'—';
   const cls=p=>p.status=='投稿済み'?'done':p.status=='予約済み'?'reserved':'waiting';
   const sorted=[...db.posts].map((p,i)=>({p,i})).sort((a,b)=>((a.p.date||'')+a.p.postTime).localeCompare((b.p.date||'')+b.p.postTime));
-  main.innerHTML='<div class="card" style="border:3px solid #c00"><div style="font-size:24px;font-weight:900">保存は各投稿カードで</div><p>編集したら、その投稿カードの赤い「この投稿を保存して予約に反映」を押してください。1本ごとに保存され、その本文が予約投稿に使われます。保存用キーは初回だけ下に入れてください。</p><input type="password" placeholder="初回だけ保存用キー（このブラウザだけに保存）" value="" onchange="localStorage.setItem(\'anego-gh-token\',this.value);document.getElementById(\'savestat\').textContent=\'キーを保存しました\'"><span id="savestat" style="font-weight:900"></span></div><div class="card" style="border:3px solid #111"><div style="font-size:28px;font-weight:900">投稿一覧（押すとその投稿へ飛びます）</div>'+sorted.map(({p})=>`<a class="jump" href="#post-${p.n}">${esc(p.date)} ${esc(p.postTime)}　完成度${scoreOf(p)}%　${esc(p.status)}${p.status=='確認待ち'?'・予約なし':''}<small>${p.n}. ${esc(p.persona)}</small></a>`).join('')+'</div><div class="card" style="border:3px solid #111"><div style="font-size:24px;font-weight:900">まずここだけ見れば分かります</div><p style="font-size:17px;line-height:1.7"><b>今日12/22</b>：1本目投稿済み、残り5本予約済み<br><b>明日12/23・明後日12/24</b>：<span style="background:#ffe1e1;padding:2px 8px;font-weight:900">確認待ち・予約なし</span>（ミキが内容を見てOKしてから予約します）<br>点数は各カード先頭の黄色い <b>完成度○○%</b> です。</p></div>'
+  main.innerHTML='<div class="card" style="border:2px solid #c00;padding:4px 6px"><b>保存は各投稿カードで</b>（赤いボタン・1本ごと）　<b>今日12/22</b>：1本目投稿済み・残り5本予約済み　<b>明日12/23・明後日12/24</b>：<span style="background:#ffe1e1;padding:0 4px;font-weight:900">確認待ち・予約なし</span>　<input type="password" style="width:230px;display:inline-block" placeholder="初回だけ保存用キー" value="" onchange="localStorage.setItem(\'anego-gh-token\',this.value);document.getElementById(\'savestat\').textContent=\'キーを保存しました\'"> <span id="savestat" style="font-weight:900"></span><div class="jumps">'+sorted.map(({p})=>`<a class="jump" href="#post-${p.n}">${esc(p.date)} ${esc(p.postTime)}　完成度${scoreOf(p)}%　${esc(p.status)}${p.status=='確認待ち'?'・予約なし':''}<small>${p.n}. ${esc(p.persona)}</small></a>`).join('')+'</div></div>'
   +days.map(([date,label,note])=>{
     const items=sorted.filter(x=>x.p.date==date);
-    return `<div class="day">${label}</div><p class="daynote">${note}</p>`
-    +`<div class="card"><table><tr><th>時刻</th><th>完成度</th><th>状態</th><th>投稿</th></tr>${items.map(({p})=>`<tr><td><b>${esc(p.postTime)}</b></td><td><b>${scoreOf(p)}%</b></td><td class="${cls(p)}"><b>${esc(p.status)}${p.status=='確認待ち'?'・予約なし':''}</b></td><td><a href="#post-${p.n}" style="font-weight:900">${p.n}. ${esc(p.persona)} →見る</a></td></tr>`).join('')}</table></div>`
-    +items.map(({p,i})=>`<div class="card" id="post-${p.n}"><div class="head"><span class="badge">${label.split(' ')[0]} ${esc((p.date||'').slice(5).replace('-','/'))} ${esc(p.postTime)}</span><span class="score">完成度 ${scoreOf(p)}%</span><span class="badge ${cls(p)}">${esc(p.status)}${p.status=='確認待ち'?'・予約なし':''}</span></div><b style="font-size:18px">${p.n}. ${esc(p.persona)}</b> <span class="meta">${esc(p.model)}／${esc(p.reaction)}／<a href="${esc(p.url)}" target="_blank">元の投稿を開く</a></span>
-  <div class="row"><div><label>左：モデリング元</label><div class="card" style="white-space:pre-wrap;line-height:1.7;min-height:220px">${esc(p.modelBody||'')}</div></div>
+    return `<div class="day">${label}<span class="daynote">${note}</span></div>`
+    +items.map(({p,i})=>`<div class="card" id="post-${p.n}"><div class="head"><span class="badge">${label.split(' ')[0]} ${esc((p.date||'').slice(5).replace('-','/'))} ${esc(p.postTime)}</span><span class="score">完成度 ${scoreOf(p)}%</span><span class="badge ${cls(p)}">${esc(p.status)}${p.status=='確認待ち'?'・予約なし':''}</span><b>${p.n}. ${esc(p.persona)}</b><span class="meta">${esc(p.model)}／${esc(p.reaction)}／<a href="${esc(p.url)}" target="_blank">元の投稿</a></span></div>
+  <div class="row"><div><label>左：モデリング元</label><div class="modelbox">${esc(p.modelBody||'')}</div></div>
   <div><label>右：完成投稿（直接編集）</label><textarea rows="1" oninput="db.posts[${i}].body=this.value;save();markDirty(${p.n});fit()">${esc(p.body)}</textarea></div></div>
-  <label>評価（完成度 ${scoreOf(p)}%・バズる理由）</label><textarea rows="1" oninput="db.posts[${i}].eval=this.value;save();markDirty(${p.n});fit()">${esc(p.eval||'')}</textarea><label>どこがどう違うか（分析・意図）</label><textarea rows="1" oninput="db.posts[${i}].analysis=this.value;save();markDirty(${p.n});fit()">${esc(p.analysis)}</textarea>
-  <label>投稿時間と理由（直接編集）</label><div class="grid"><div><label>日付</label><input value="${esc(p.date||'')}" oninput="db.posts[${i}].date=this.value;save();markDirty(${p.n})"></div><div><label>投稿時間</label><input value="${esc(p.postTime||'')}" oninput="db.posts[${i}].postTime=this.value;save();markDirty(${p.n})"></div><div><label>時間帯</label><input value="${esc(p.timeBand||'')}" oninput="db.posts[${i}].timeBand=this.value;save();markDirty(${p.n})"></div></div><label>この時間にする理由</label><textarea rows="1" oninput="db.posts[${i}].timeReason=this.value;save();markDirty(${p.n});fit()">${esc(p.timeReason||'')}</textarea>
-  <div class="grid"><div><label>状態</label><select onchange="db.posts[${i}].status=this.value;save();markDirty(${p.n});render()">${['下書き','確認待ち','予約済み','投稿済み'].map(x=>`<option ${x==p.status?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="row"><div><label>評価（完成度 ${scoreOf(p)}%・バズる理由）</label><textarea rows="1" oninput="db.posts[${i}].eval=this.value;save();markDirty(${p.n});fit()">${esc(p.eval||'')}</textarea></div><div><label>どこがどう違うか（分析・意図）</label><textarea rows="1" oninput="db.posts[${i}].analysis=this.value;save();markDirty(${p.n});fit()">${esc(p.analysis)}</textarea></div></div>
+  <div class="grid"><div><label>日付</label><input value="${esc(p.date||'')}" oninput="db.posts[${i}].date=this.value;save();markDirty(${p.n})"></div><div><label>投稿時間</label><input value="${esc(p.postTime||'')}" oninput="db.posts[${i}].postTime=this.value;save();markDirty(${p.n})"></div><div><label>時間帯</label><input value="${esc(p.timeBand||'')}" oninput="db.posts[${i}].timeBand=this.value;save();markDirty(${p.n})"></div><div><label>状態</label><select onchange="db.posts[${i}].status=this.value;save();markDirty(${p.n});render()">${['下書き','確認待ち','予約済み','投稿済み'].map(x=>`<option ${x==p.status?'selected':''}>${x}</option>`).join('')}</select></div>
   <div><label>完成度（%）</label><input value="${esc(p.score||'')}" oninput="db.posts[${i}].score=this.value;save();markDirty(${p.n})"></div>
   <div><label>モデルのフォロワー</label><input value="${esc(p.imp)}" oninput="db.posts[${i}].imp=this.value;save();markDirty(${p.n});fit()"></div>
   <div><label>モデルのいいね</label><input value="${esc(p.likes)}" oninput="db.posts[${i}].likes=this.value;save();markDirty(${p.n});fit()"></div>
-  <div><label>モデルの返信数</label><input value="${esc(p.comments)}" oninput="db.posts[${i}].comments=this.value;save();markDirty(${p.n});fit()"></div></div>
-  <div style="margin-top:14px;border-top:3px solid #c00;padding-top:12px"><button id="savebtn-${p.n}" style="font-size:22px;font-weight:900;padding:16px 24px;background:${dirty.has(p.n)?'#c00':'#111'};color:#fff;width:100%" onclick="savePost(${i},${p.n})">この投稿を保存して予約に反映</button><div id="dirty-${p.n}" style="font-weight:900;margin-top:8px">${dirty.has(p.n)?'未保存の編集があります':''}</div><div id="savestat-${p.n}" style="font-weight:900"></div></div><button onclick="navigator.clipboard.writeText(db.posts[${i}].body);alert('コピーしました')" style="margin-top:10px">投稿をコピー</button></div>`).join('');
+  <div><label>モデルの返信数</label><input value="${esc(p.comments)}" oninput="db.posts[${i}].comments=this.value;save();markDirty(${p.n});fit()"></div></div><label>この時間にする理由</label><textarea rows="1" oninput="db.posts[${i}].timeReason=this.value;save();markDirty(${p.n});fit()">${esc(p.timeReason||'')}</textarea>
+  <div class="saverow"><button id="savebtn-${p.n}" style="font-size:15px;font-weight:900;padding:6px 12px;background:${dirty.has(p.n)?'#c00':'#111'};color:#fff;flex:1" onclick="savePost(${i},${p.n})">この投稿を保存して予約に反映</button><button onclick="navigator.clipboard.writeText(db.posts[${i}].body);alert('コピーしました')">コピー</button><span id="dirty-${p.n}" style="font-weight:900">${dirty.has(p.n)?'未保存の編集があります':''}</span><span id="savestat-${p.n}" style="font-weight:900"></span></div></div>`).join('');
   }).join('');
  } else if(tab=='顧客カルテ'){
   main.innerHTML=db.customers.length?db.customers.map((c,i)=>`<div class="card"><div class="grid">
   ${[['name','名前'],['birth','生年月日'],['reg','登録日'],['source','流入投稿No'],['next','次に声をかける日']].map(([k,l])=>`<div><label>${l}</label><input value="${esc(c[k])}" oninput="db.customers[${i}].${k}=this.value;save();fit()"></div>`).join('')}
-  </div><label>悩み</label><textarea style="min-height:80px" oninput="db.customers[${i}].worry=this.value;save();fit()">${esc(c.worry)}</textarea>
-  <label>理想の未来</label><textarea style="min-height:60px" oninput="db.customers[${i}].ideal=this.value;save();fit()">${esc(c.ideal)}</textarea>
-  <label>鑑定・購入履歴</label><textarea style="min-height:80px" oninput="db.customers[${i}].history=this.value;save();fit()">${esc(c.history)}</textarea>
+  </div><label>悩み</label><textarea rows="1" oninput="db.customers[${i}].worry=this.value;save();fit()">${esc(c.worry)}</textarea>
+  <label>理想の未来</label><textarea rows="1" oninput="db.customers[${i}].ideal=this.value;save();fit()">${esc(c.ideal)}</textarea>
+  <label>鑑定・購入履歴</label><textarea rows="1" oninput="db.customers[${i}].history=this.value;save();fit()">${esc(c.history)}</textarea>
   <button onclick="if(confirm('消しますか')){db.customers.splice(${i},1);save();render()}">削除</button></div>`).join('')
   :'<div class="card">顧客はまだ0人です。「＋顧客を追加」から入れられます。</div>';
  } else {
@@ -74,7 +80,7 @@ function render(){
 function addPost(){db.posts.push({n:db.posts.length+1,status:'下書き',persona:'',model:'',url:'',reaction:'',analysis:'',body:'',imp:'',likes:'',line:''});save();tab='投稿管理';render()}
 function addCustomer(){db.customers.push({name:'',birth:'',reg:'',source:'',next:'',worry:'',ideal:'',history:''});save();tab='顧客カルテ';render()}
 function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='anego-crm.json';a.click()}
-function fit(){document.querySelectorAll('textarea').forEach(t=>{t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'})}
+function fit(){document.querySelectorAll('textarea').forEach(t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'})}
 const _r=render;render=function(){_r();fit()};addEventListener('resize',fit);render();
 
 // --- server save (GitHub posts.json) ---
