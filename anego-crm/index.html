@@ -17,7 +17,7 @@ label{font-size:13px;color:#555;display:block;margin:8px 0 4px}.grid{display:gri
 table{width:100%;border-collapse:collapse;font-size:17px}th,td{border:1px solid #ccc;padding:8px;text-align:left}th{background:#f3f3f3}
 @media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .badge{font-size:18px}.score{font-size:24px}}
 </style></head><body>
-<header><h1>アネゴCRM</h1><p class="meta">編集したら「保存して予約に反映」を押してください。保存した本文が予約投稿に使われます。保存前は反映されません。</p></header>
+<header><h1>アネゴCRM</h1><p class="meta">編集したら、その投稿カードの「この投稿を保存して予約に反映」を押してください。1本ごとに保存できます。</p></header>
 <nav id="nav"></nav><main id="main"></main>
 <script>
 const KEY='anego-crm-v33';
@@ -25,6 +25,9 @@ const seed={"posts": [{"n": 1, "status": "投稿済み", "persona": "興味付�
 let db=JSON.parse(localStorage.getItem(KEY)||'null')||seed;
 let tab='投稿管理';
 const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+let dirty=new Set(JSON.parse(localStorage.getItem(KEY+'-dirty')||'[]'));
+const saveDirty=()=>localStorage.setItem(KEY+'-dirty',JSON.stringify([...dirty]));
+function markDirty(n){dirty.add(n);saveDirty();const e=document.getElementById('dirty-'+n);if(e)e.textContent='未保存の編集があります';const b=document.getElementById('savebtn-'+n);if(b)b.style.background='#c00';}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function render(){
  const tabs=['投稿管理','顧客カルテ'];
@@ -35,22 +38,22 @@ function render(){
   const scoreOf=p=>p.score||((p.eval||'').match(/完成度：(\d+)%/)||[])[1]||'—';
   const cls=p=>p.status=='投稿済み'?'done':p.status=='予約済み'?'reserved':'waiting';
   const sorted=[...db.posts].map((p,i)=>({p,i})).sort((a,b)=>((a.p.date||'')+a.p.postTime).localeCompare((b.p.date||'')+b.p.postTime));
-  main.innerHTML='<div class="card" style="border:3px solid #c00"><div style="font-size:24px;font-weight:900">編集したら必ず保存</div><p>保存ボタンを押すと、本文がサーバー（GitHubの投稿データ）に保存され、予約投稿は投稿時刻にその最新本文を読みます。押さない編集は予約に反映されません。</p><input type="password" placeholder="初回だけ保存用キー（このブラウザだけに保存）" value="" onchange="localStorage.setItem(\'anego-gh-token\',this.value);document.getElementById(\'savestat\').textContent=\'キーを保存しました\'"><button style="font-size:22px;font-weight:900;padding:14px 22px;margin-top:10px;background:#c00;color:#fff" onclick="saveToServer()">保存して予約に反映</button> <span id="savestat" style="font-weight:900"></span></div><div class="card" style="border:3px solid #111"><div style="font-size:28px;font-weight:900">投稿一覧（押すとその投稿へ飛びます）</div>'+sorted.map(({p})=>`<a class="jump" href="#post-${p.n}">${esc(p.date)} ${esc(p.postTime)}　完成度${scoreOf(p)}%　${esc(p.status)}${p.status=='確認待ち'?'・予約なし':''}<small>${p.n}. ${esc(p.persona)}</small></a>`).join('')+'</div><div class="card" style="border:3px solid #111"><div style="font-size:24px;font-weight:900">まずここだけ見れば分かります</div><p style="font-size:17px;line-height:1.7"><b>今日12/22</b>：1本目投稿済み、残り5本予約済み<br><b>明日12/23・明後日12/24</b>：<span style="background:#ffe1e1;padding:2px 8px;font-weight:900">確認待ち・予約なし</span>（ミキが内容を見てOKしてから予約します）<br>点数は各カード先頭の黄色い <b>完成度○○%</b> です。</p></div>'
+  main.innerHTML='<div class="card" style="border:3px solid #c00"><div style="font-size:24px;font-weight:900">保存は各投稿カードで</div><p>編集したら、その投稿カードの赤い「この投稿を保存して予約に反映」を押してください。1本ごとに保存され、その本文が予約投稿に使われます。保存用キーは初回だけ下に入れてください。</p><input type="password" placeholder="初回だけ保存用キー（このブラウザだけに保存）" value="" onchange="localStorage.setItem(\'anego-gh-token\',this.value);document.getElementById(\'savestat\').textContent=\'キーを保存しました\'"><span id="savestat" style="font-weight:900"></span></div><div class="card" style="border:3px solid #111"><div style="font-size:28px;font-weight:900">投稿一覧（押すとその投稿へ飛びます）</div>'+sorted.map(({p})=>`<a class="jump" href="#post-${p.n}">${esc(p.date)} ${esc(p.postTime)}　完成度${scoreOf(p)}%　${esc(p.status)}${p.status=='確認待ち'?'・予約なし':''}<small>${p.n}. ${esc(p.persona)}</small></a>`).join('')+'</div><div class="card" style="border:3px solid #111"><div style="font-size:24px;font-weight:900">まずここだけ見れば分かります</div><p style="font-size:17px;line-height:1.7"><b>今日12/22</b>：1本目投稿済み、残り5本予約済み<br><b>明日12/23・明後日12/24</b>：<span style="background:#ffe1e1;padding:2px 8px;font-weight:900">確認待ち・予約なし</span>（ミキが内容を見てOKしてから予約します）<br>点数は各カード先頭の黄色い <b>完成度○○%</b> です。</p></div>'
   +days.map(([date,label,note])=>{
     const items=sorted.filter(x=>x.p.date==date);
     return `<div class="day">${label}</div><p class="daynote">${note}</p>`
     +`<div class="card"><table><tr><th>時刻</th><th>完成度</th><th>状態</th><th>投稿</th></tr>${items.map(({p})=>`<tr><td><b>${esc(p.postTime)}</b></td><td><b>${scoreOf(p)}%</b></td><td class="${cls(p)}"><b>${esc(p.status)}${p.status=='確認待ち'?'・予約なし':''}</b></td><td><a href="#post-${p.n}" style="font-weight:900">${p.n}. ${esc(p.persona)} →見る</a></td></tr>`).join('')}</table></div>`
     +items.map(({p,i})=>`<div class="card" id="post-${p.n}"><div class="head"><span class="badge">${label.split(' ')[0]} ${esc((p.date||'').slice(5).replace('-','/'))} ${esc(p.postTime)}</span><span class="score">完成度 ${scoreOf(p)}%</span><span class="badge ${cls(p)}">${esc(p.status)}${p.status=='確認待ち'?'・予約なし':''}</span></div><b style="font-size:18px">${p.n}. ${esc(p.persona)}</b> <span class="meta">${esc(p.model)}／${esc(p.reaction)}／<a href="${esc(p.url)}" target="_blank">元の投稿を開く</a></span>
   <div class="row"><div><label>左：モデリング元</label><div class="card" style="white-space:pre-wrap;line-height:1.7;min-height:220px">${esc(p.modelBody||'')}</div></div>
-  <div><label>右：完成投稿（直接編集）</label><textarea rows="1" oninput="db.posts[${i}].body=this.value;save();fit()">${esc(p.body)}</textarea></div></div>
-  <label>評価（完成度 ${scoreOf(p)}%・バズる理由）</label><textarea rows="1" oninput="db.posts[${i}].eval=this.value;save();fit()">${esc(p.eval||'')}</textarea><label>どこがどう違うか（分析・意図）</label><textarea rows="1" oninput="db.posts[${i}].analysis=this.value;save();fit()">${esc(p.analysis)}</textarea>
-  <label>投稿時間と理由（直接編集）</label><div class="grid"><div><label>日付</label><input value="${esc(p.date||'')}" oninput="db.posts[${i}].date=this.value;save()"></div><div><label>投稿時間</label><input value="${esc(p.postTime||'')}" oninput="db.posts[${i}].postTime=this.value;save()"></div><div><label>時間帯</label><input value="${esc(p.timeBand||'')}" oninput="db.posts[${i}].timeBand=this.value;save()"></div></div><label>この時間にする理由</label><textarea rows="1" oninput="db.posts[${i}].timeReason=this.value;save();fit()">${esc(p.timeReason||'')}</textarea>
-  <div class="grid"><div><label>状態</label><select onchange="db.posts[${i}].status=this.value;save();render()">${['下書き','確認待ち','予約済み','投稿済み'].map(x=>`<option ${x==p.status?'selected':''}>${x}</option>`).join('')}</select></div>
-  <div><label>完成度（%）</label><input value="${esc(p.score||'')}" oninput="db.posts[${i}].score=this.value;save()"></div>
-  <div><label>モデルのフォロワー</label><input value="${esc(p.imp)}" oninput="db.posts[${i}].imp=this.value;save();fit()"></div>
-  <div><label>モデルのいいね</label><input value="${esc(p.likes)}" oninput="db.posts[${i}].likes=this.value;save();fit()"></div>
-  <div><label>モデルの返信数</label><input value="${esc(p.comments)}" oninput="db.posts[${i}].comments=this.value;save();fit()"></div></div>
-  <button onclick="navigator.clipboard.writeText(db.posts[${i}].body);alert('コピーしました')">投稿をコピー</button></div>`).join('');
+  <div><label>右：完成投稿（直接編集）</label><textarea rows="1" oninput="db.posts[${i}].body=this.value;save();markDirty(${p.n});fit()">${esc(p.body)}</textarea></div></div>
+  <label>評価（完成度 ${scoreOf(p)}%・バズる理由）</label><textarea rows="1" oninput="db.posts[${i}].eval=this.value;save();markDirty(${p.n});fit()">${esc(p.eval||'')}</textarea><label>どこがどう違うか（分析・意図）</label><textarea rows="1" oninput="db.posts[${i}].analysis=this.value;save();markDirty(${p.n});fit()">${esc(p.analysis)}</textarea>
+  <label>投稿時間と理由（直接編集）</label><div class="grid"><div><label>日付</label><input value="${esc(p.date||'')}" oninput="db.posts[${i}].date=this.value;save();markDirty(${p.n})"></div><div><label>投稿時間</label><input value="${esc(p.postTime||'')}" oninput="db.posts[${i}].postTime=this.value;save();markDirty(${p.n})"></div><div><label>時間帯</label><input value="${esc(p.timeBand||'')}" oninput="db.posts[${i}].timeBand=this.value;save();markDirty(${p.n})"></div></div><label>この時間にする理由</label><textarea rows="1" oninput="db.posts[${i}].timeReason=this.value;save();markDirty(${p.n});fit()">${esc(p.timeReason||'')}</textarea>
+  <div class="grid"><div><label>状態</label><select onchange="db.posts[${i}].status=this.value;save();markDirty(${p.n});render()">${['下書き','確認待ち','予約済み','投稿済み'].map(x=>`<option ${x==p.status?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div><label>完成度（%）</label><input value="${esc(p.score||'')}" oninput="db.posts[${i}].score=this.value;save();markDirty(${p.n})"></div>
+  <div><label>モデルのフォロワー</label><input value="${esc(p.imp)}" oninput="db.posts[${i}].imp=this.value;save();markDirty(${p.n});fit()"></div>
+  <div><label>モデルのいいね</label><input value="${esc(p.likes)}" oninput="db.posts[${i}].likes=this.value;save();markDirty(${p.n});fit()"></div>
+  <div><label>モデルの返信数</label><input value="${esc(p.comments)}" oninput="db.posts[${i}].comments=this.value;save();markDirty(${p.n});fit()"></div></div>
+  <div style="margin-top:14px;border-top:3px solid #c00;padding-top:12px"><button id="savebtn-${p.n}" style="font-size:22px;font-weight:900;padding:16px 24px;background:${dirty.has(p.n)?'#c00':'#111'};color:#fff;width:100%" onclick="savePost(${i},${p.n})">この投稿を保存して予約に反映</button><div id="dirty-${p.n}" style="font-weight:900;margin-top:8px">${dirty.has(p.n)?'未保存の編集があります':''}</div><div id="savestat-${p.n}" style="font-weight:900"></div></div><button onclick="navigator.clipboard.writeText(db.posts[${i}].body);alert('コピーしました')" style="margin-top:10px">投稿をコピー</button></div>`).join('');
   }).join('');
  } else if(tab=='顧客カルテ'){
   main.innerHTML=db.customers.length?db.customers.map((c,i)=>`<div class="card"><div class="grid">
@@ -76,7 +79,14 @@ const _r=render;render=function(){_r();fit()};addEventListener('resize',fit);ren
 
 // --- server save (GitHub posts.json) ---
 async function loadServer(){
- try{const r=await fetch('posts.json?t='+Date.now());if(r.ok){const d=await r.json();if(d.posts){db=d;save();render();}}}catch(e){}
+ try{const r=await fetch('posts.json?t='+Date.now());if(r.ok){const d=await r.json();if(d.posts){
+   const localByN={};db.posts.forEach(p=>localByN[p.n]=p);
+   let kept=0;
+   d.posts=d.posts.map(sp=>{const lp=localByN[sp.n];if(lp&&JSON.stringify(lp)!==JSON.stringify(sp)){dirty.add(sp.n);kept++;return lp;}return sp;});
+   db.posts.forEach(p=>{if(!d.posts.find(x=>x.n==p.n)){d.posts.push(p);dirty.add(p.n);kept++;}});
+   db=d;save();saveDirty();render();
+   if(kept){const e=document.getElementById('savestat');if(e)e.textContent='未保存の編集が'+kept+'本あります。各カードの保存ボタンを押してください（編集は消えていません）';}
+ }}}catch(e){}
 }
 function b64(str){return btoa(unescape(encodeURIComponent(str)))}
 async function saveToServer(){
@@ -95,5 +105,28 @@ async function saveToServer(){
   st.textContent='保存完了 '+new Date().toLocaleTimeString('ja-JP')+'　この本文が予約投稿に使われます';
  }catch(e){st.textContent='保存失敗：'+e.message+'（予約には反映されていません）';}
 }
+async function savePost(i,n){
+ const tok=localStorage.getItem('anego-gh-token')||'';
+ const st=document.getElementById('savestat-'+n);
+ if(!tok){alert('初回だけ、画面上部の欄に保存用キーを入れてください。');window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(st)st.textContent='保存中…';
+ try{
+  const api='https://api.github.com/repos/lifinity313/gyomu-shindan/contents/anego-crm/posts.json';
+  const h={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
+  const g=await fetch(api+'?ref=main',{headers:h});const gj=await g.json();
+  if(!g.ok)throw new Error(gj.message||g.status);
+  const server=JSON.parse(decodeURIComponent(escape(atob(gj.content.replace(/\n/g,'')))));
+  const idx=server.posts.findIndex(x=>x.n==n);
+  if(idx>=0)server.posts[idx]=db.posts[i];else server.posts.push(db.posts[i]);
+  const body={message:'アネゴ投稿'+n+'を画面から保存',content:b64(JSON.stringify(server,null,2)),branch:'main',sha:gj.sha};
+  const r=await fetch(api,{method:'PUT',headers:h,body:JSON.stringify(body)});
+  if(!r.ok)throw new Error((await r.json()).message||r.status);
+  dirty.delete(n);saveDirty();
+  const dEl=document.getElementById('dirty-'+n);if(dEl)dEl.textContent='';
+  const b=document.getElementById('savebtn-'+n);if(b)b.style.background='#111';
+  if(st)st.textContent='保存完了 '+new Date().toLocaleTimeString('ja-JP')+'　この本文が予約投稿に使われます';
+ }catch(e){if(st)st.textContent='保存失敗：'+e.message+'（予約には反映されていません）';}
+}
+
 loadServer();
 </script></body></html>
