@@ -34,7 +34,7 @@ function render(){
  nav.innerHTML=tabs.map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join('')
  +`<button onclick="addPost()">＋投稿を追加</button><button onclick="addCustomer()">＋顧客を追加</button><button onclick="exportData()">書き出し</button>`;
  if(tab=='投稿管理'){
-  const days=[['2026-12-22','今日 12/22（火） 2本投稿済み／残り4本予約済み'],['2026-12-23','明日 12/23（水） 確認待ち・予約なし'],['2026-12-24','明後日 12/24（木） 確認待ち・予約なし']];
+  const days=[...new Set(db.posts.map(p=>p.date).filter(Boolean))].sort().map(d=>{const list=db.posts.filter(p=>p.date==d);const st={};list.forEach(p=>st[p.status]=(st[p.status]||0)+1);return [d,d.slice(5).replace('-','/')+' '+Object.entries(st).map(([k,v])=>k+v+'本').join('／')]});
   const scoreOf=p=>p.score||((p.eval||'').match(/完成度：(\d+)%/)||[])[1]||'—';
   const cls=p=>p.status=='投稿済み'?'done':p.status=='予約済み'?'reserved':'waiting';
   const sorted=[...db.posts].map((p,i)=>({p,i})).sort((a,b)=>((a.p.date||'')+a.p.postTime).localeCompare((b.p.date||'')+b.p.postTime));
